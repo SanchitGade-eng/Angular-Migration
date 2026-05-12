@@ -6,8 +6,8 @@
     <!-- Photo -->
     <div class="form-group text-center">
       <label class="btn border">
-        <img height="100" [src]="sanitizer.bypassSecurityTrustUrl(wrapperService.globalService.currentContact.photo)"
-          [alt]="wrapperService.globalService.currentContact.name" />
+        <img height="100" [src]="trustedPhoto()"
+          [alt]="contact.name" />
       </label>
     </div>
 
@@ -16,7 +16,7 @@
       <label for="fullname" class="col-sm-2 col-form-label">Name</label>
       <div class="col-sm-10">
         <input type="text" readonly="readonly" class="form-control-plaintext" autofocus="autofocus" id="fullname"
-          [(ngModel)]="wrapperService.globalService.currentContact.name" name="fullname" />
+          [(ngModel)]="contact.name" name="fullname" />
       </div>
     </div>
 
@@ -25,7 +25,7 @@
       <label for="email" class="col-sm-2 col-form-label">Email</label>
       <div class="col-sm-10">
         <input type="email" readonly="readonly" class="form-control-plaintext" id="email"
-          [(ngModel)]="wrapperService.globalService.currentContact.email" name="email" />
+          [(ngModel)]="contact.email" name="email" />
       </div>
     </div>
 
@@ -34,7 +34,7 @@
       <label for="phone" class="col-sm-2 col-form-label">Phone</label>
       <div class="col-sm-10">
         <input type="tel" readonly="readonly" class="form-control-plaintext" id="phone"
-          [(ngModel)]="wrapperService.globalService.currentContact.phone" name="phone" />
+          [(ngModel)]="contact.phone" name="phone" />
       </div>
     </div>
 
@@ -43,7 +43,7 @@
       <label for="url" class="col-sm-2 col-form-label">Website</label>
       <div class="col-sm-10">
         <input type="url" readonly="readonly" class="form-control-plaintext" id="url"
-          [(ngModel)]="wrapperService.globalService.currentContact.url" name="url" />
+          [(ngModel)]="contact.url" name="url" />
       </div>
     </div>
 
@@ -52,7 +52,7 @@
       <label for="address" class="col-sm-2 col-form-label">Address</label>
       <div class="col-sm-10">
         <textarea rows="3" readonly="readonly" class="form-control-plaintext" id="address"
-          [(ngModel)]="wrapperService.globalService.currentContact.address" name="address"></textarea>
+          [(ngModel)]="contact.address" name="address"></textarea>
       </div>
     </div>
 
@@ -61,7 +61,7 @@
       <label for="notes" class="col-sm-2 col-form-label">Notes</label>
       <div class="col-sm-10">
         <textarea rows="3" readonly="readonly" class="form-control-plaintext" id="notes"
-          [(ngModel)]="wrapperService.globalService.currentContact.notes" name="notes"></textarea>
+          [(ngModel)]="contact.notes" name="notes"></textarea>
       </div>
     </div>
 

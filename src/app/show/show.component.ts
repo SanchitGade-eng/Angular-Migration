@@ -1,38 +1,54 @@
-import { Component, OnInit } from '@angular/core';
-import { WrapperService } from '../wrapper.service';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { DomSanitizer } from '@angular/platform-browser';
+import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
+import { Subject } from 'rxjs';
+import { distinctUntilChanged, filter, map, takeUntil } from 'rxjs/operators';
+import { WrapperService } from '../wrapper.service';
+import { Contact } from '../contact';
 
 @Component({
   selector: 'app-show',
   templateUrl: './show.component.html',
   styleUrls: ['./show.component.css']
 })
-export class ShowComponent implements OnInit {
+export class ShowComponent implements OnInit, OnDestroy {
+  private readonly destroy$ = new Subject<void>();
 
   constructor(
-    public wrapperService: WrapperService,
-    public sanitizer: DomSanitizer,
-    private route: ActivatedRoute
-  ) {
-    this.subscribe();
+    public readonly wrapperService: WrapperService,
+    private readonly sanitizer: DomSanitizer,
+    private readonly route: ActivatedRoute
+  ) {}
+
+  /** Active contact for the template (synced from route via GlobalService). */
+  get contact(): Contact {
+    return this.wrapperService.globalService.currentContact;
   }
 
-  ngOnInit() {
-    this.route.params.subscribe(() => {
-      this.subscribe();
-    });
+  ngOnInit(): void {
+    this.route.paramMap
+      .pipe(
+        map((params) => params.get('id')),
+        filter((id): id is string => id != null && id.length > 0),
+        map((id) => Number.parseInt(id, 10)),
+        distinctUntilChanged(),
+        takeUntil(this.destroy$)
+      )
+      .subscribe((id) => this.syncContactFromRoute(id));
   }
 
-  subscribe(): void {
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
+  trustedPhoto(): SafeUrl {
+    return this.sanitizer.bypassSecurityTrustUrl(this.contact.photo);
+  }
+
+  private syncContactFromRoute(id: number): void {
     this.wrapperService.globalService.showContact();
-    this.wrapperService.checkContact(this.id);
-    this.wrapperService.setContact(this.id);
+    this.wrapperService.checkContact(id);
+    this.wrapperService.setContact(id);
   }
-
-  get id(): number {
-    var id: string = this.route.snapshot.params['id'];
-    return parseInt(id, 10);
-  }
-
 }
