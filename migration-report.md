@@ -343,7 +343,70 @@ No `ng update` or compile error logs were archived for this hop in the repo. Pas
 
 # Angular 19 → 20 Migration
 
-(same structure)
+## Evidence and scope
+
+| Item | Value |
+|---|---|
+| Prior state (after 18→19 work) | Angular **19.2.22**, `@angular-devkit/build-angular` **^19.2.25**, CLI **~19.2.25**, `zone.js` **~0.15.1**, TypeScript **~5.8.3**, **`application`** builder |
+| Current app (`angular-contact-list`) | Angular **20.3.21**, `@angular-devkit/build-angular` **^20.3.25**, CLI **~20.3.25**, `zone.js` **~0.15.1**, TypeScript **~5.8.3** |
+| Application bootstrap | Unchanged: **`platformBrowserDynamic` + `AppModule`** in `src/main.ts` |
+| `angular.json` / `tsconfig.json` | Same **`application`** build layout and compiler options as the v19 tree in this repo (no structural delta observed for this hop) |
+
+## Commands executed
+
+```bash
+ng update @angular/core@20 @angular/cli@20 --allow-dirty --force
+```
+
+```bash
+ng update @angular-devkit/build-angular@20 --allow-dirty --force
+```
+
+Post-update:
+
+```bash
+npm install
+npm run build
+npm start
+```
+
+## Dependency changes (observed)
+
+- All `@angular/*` packages: **^19.2.22** → **^20.3.21**
+- `@angular/cli`: **~19.2.25** → **~20.3.25**
+- `@angular-devkit/build-angular`: **^19.2.25** → **^20.3.25**
+- `zone.js` and `typescript`: **no version change** in `package.json` between the documented v19 snapshot and this v20 tree (**~0.15.1** and **~5.8.3**)
+
+## Configuration changes (observed)
+
+No edits were required in **`angular.json`**, **`tsconfig.json`**, or bootstrap files for this application after the dependency update; the project remained on the **`application`** builder with the same options shape.
+
+## Issues encountered
+
+### Verbatim errors
+
+No `ng update` or compile error logs were archived for this hop in the repo. Paste failures here when you capture them.
+
+### Blocking issues in this repository
+
+**None.** **`npm run build`** completed successfully for the Angular 20 tree.
+
+### Common 19 → 20 issues (checklist for other codebases)
+
+| Symptom / area | Typical cause | Fix / mitigation |
+|---|---|---|
+| Engine / Node errors | Angular 20 raises the minimum supported **Node.js** line | Upgrade Node to a version listed under [Angular version compatibility](https://angular.dev/reference/versions) before or during `ng update`. |
+| Peer dependency failures | Third-party packages not yet declaring support for **v20** | Upgrade ecosystem libraries (UI kits, NgRx, etc.) to releases that list Angular 20 peers. |
+| TypeScript range errors | TS outside the range supported by Angular 20 | Let `ng update` adjust **`typescript`**, or align manually with the compatibility table (this repo stayed on **~5.8.3**). |
+| Unit testing / Karma | Optional move toward **Vitest** or updated Karma defaults | Only if you adopt new v20 testing schematics; existing **`@angular-devkit/build-angular:karma`** setup in this repo was unchanged. |
+| Zoneless / signals / control flow | Incremental adoption paths | Optional; existing Zone.js + templates remain supported unless you opt into new patterns. |
+
+## Build status
+
+| Check | Result |
+|---|---|
+| `npm run build` (production, Angular 20 tree) | **PASS** (verified 2026-05-13) |
+| `ng serve` | Verify locally after upgrade |
 
 ---
 
@@ -367,6 +430,7 @@ No `ng update` or compile error logs were archived for this hop in the repo. Pas
 | `zone.js` | Peer skew with Angular **19** | Bump to **~0.15.x** with the framework update |
 | `typescript` | Below Angular **19** supported range | Move to supported **5.6+** (e.g. **~5.8.3** in this project) |
 | `@angular-devkit/build-angular` | Mismatch after Angular **19** CLI bump | Keep CLI and **`build-angular`** on the same **19.x** line |
+| `@angular-devkit/build-angular` | Mismatch after Angular **20** CLI bump | Keep CLI and **`build-angular`** on the same **20.x** line (e.g. **~20.3.25** with **^20.3.25** builder) |
 
 ---
 
