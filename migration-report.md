@@ -192,7 +192,80 @@ No `ng update` or compile error logs were archived for this hop in the repo. If 
 
 # Angular 17 → 18 Migration
 
-(same structure)
+## Evidence and scope
+
+| Item | Value |
+|---|---|
+| Prior state (after 16→17 work) | Angular **17.3.12**, `@angular-devkit/build-angular` **^17.3.17**, CLI **~17.3.17**, `zone.js` **~0.14.10**, TypeScript **~5.4.5**, builder **`@angular-devkit/build-angular:browser`** with `main: src/main.ts` |
+| Current app (`angular-contact-list`) | Angular **18.2.14**, `@angular-devkit/build-angular` **^18.2.21**, CLI **~18.2.21**, `zone.js` **~0.14.10** (unchanged), TypeScript **~5.4.5** (unchanged), builder **`@angular-devkit/build-angular:application`** |
+| Application bootstrap | Unchanged: **`platformBrowserDynamic` + `AppModule`** in `src/main.ts` |
+
+## Commands executed
+
+```bash
+ng update @angular/core@18 @angular/cli@18 --allow-dirty --force
+```
+
+```bash
+ng update @angular-devkit/build-angular@18 --allow-dirty --force
+```
+
+Post-update:
+
+```bash
+npm install
+npm run build
+npm start
+```
+
+## Dependency changes (observed)
+
+- All `@angular/*` packages: **^17.3.12** → **^18.2.14**
+- `@angular/cli`: **~17.3.17** → **~18.2.21**
+- `@angular-devkit/build-angular`: **^17.3.17** → **^18.2.21**
+- `zone.js` and `typescript`: **no version change** in `package.json` between the v17 snapshot and this v18 tree
+
+## Configuration changes (observed)
+
+`angular.json` **build** target migrated from the legacy **`browser`** builder to the **`application`** builder:
+
+| Area | Before (v17 style) | After (v18 in this repo) |
+|---|---|---|
+| Builder | `@angular-devkit/build-angular:browser` | `@angular-devkit/build-angular:application` |
+| Entry | `main`: `src/main.ts` | `browser`: `src/main.ts` |
+| Output | `outputPath`: `dist/contact` (string) | `outputPath`: `{ "base": "dist/contact" }` |
+| Development build | Included `buildOptimizer`, `vendorChunk`, etc. | Slimmer options aligned with the **application** builder (e.g. no `buildOptimizer` / `vendorChunk` in the checked-in `development` configuration) |
+
+`serve` and `extract-i18n` continue to use **`buildTarget`** (unchanged naming from v17).
+
+Production build output layout reflects the new pipeline (e.g. hashed chunk file names under `dist/contact`).
+
+## Issues encountered
+
+### Verbatim errors
+
+No `ng update` or compile error logs were archived for this hop in the repo. Paste failures here when you capture them.
+
+### Blocking issues in this repository
+
+**None.** **`npm run build`** completed successfully for the Angular 18 tree after the builder and dependency updates.
+
+### Common 17 → 18 issues (checklist for other codebases)
+
+| Symptom / area | Typical cause | Fix / mitigation |
+|---|---|---|
+| `angular.json` schema / option errors | Migration from **`browser`** to **`application`** builder | Run `ng update` and review [Application builder](https://angular.dev/tools/cli/build) docs; align `browser`, `outputPath.base`, and removed webpack-era flags. |
+| Custom webpack / `extra-webpack` setups | **`application`** builder does not use the same extension points | Refactor to supported customization (esbuild plugins where applicable) or stay on **`browser`** temporarily if you must defer migration. |
+| Budget or bundle size differences | Different bundling and chunking | Re-tune `budgets` and analyze `ng build` output. |
+| Zoneless / signals / new control flow | Optional v18 features | Adopt incrementally; existing Zone.js + NgModule apps remain supported. |
+| Node / TypeScript | Out-of-range engine or TS | Match [Angular 18 version policy](https://angular.dev/reference/versions); this repo kept **TS 5.4.5**. |
+
+## Build status
+
+| Check | Result |
+|---|---|
+| `npm run build` (production, Angular 18 tree) | **PASS** (verified 2026-05-13) |
+| `ng serve` | Verify locally after upgrade |
 
 ---
 
@@ -223,6 +296,8 @@ No `ng update` or compile error logs were archived for this hop in the repo. If 
 | `typescript` | Angular 17 requires TS 5.x | Bump to a supported **5.x** (e.g. **~5.4.5** in this project) via `ng update` or manual alignment |
 | `zone.js` | Minor skew with Angular 17 | Align to **~0.14.x** with framework update |
 | `angular.json` (`serve` / `extract-i18n`) | Deprecated **`browserTarget`** property name | Rename to **`buildTarget`** (often applied by `ng update`) |
+| `@angular-devkit/build-angular` | Mismatch after Angular **18** CLI bump | Keep CLI and **`build-angular`** on the same **18.x** line |
+| `angular.json` (build) | Legacy **`browser`** builder vs **`application`** | For v18, migrate to **`application`** (see 17→18 section): `browser` entry, `outputPath.base`, updated `development` options |
 
 ---
 
