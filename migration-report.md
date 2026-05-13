@@ -271,7 +271,73 @@ No `ng update` or compile error logs were archived for this hop in the repo. Pas
 
 # Angular 18 → 19 Migration
 
-(same structure)
+## Evidence and scope
+
+| Item | Value |
+|---|---|
+| Prior state (after 17→18 work) | Angular **18.2.14**, `@angular-devkit/build-angular` **^18.2.21**, CLI **~18.2.21**, `zone.js` **~0.14.10**, TypeScript **~5.4.5**, **`application`** builder in `angular.json` |
+| Current app (`angular-contact-list`) | Angular **19.2.22**, `@angular-devkit/build-angular` **^19.2.25**, CLI **~19.2.25**, `zone.js` **~0.15.1**, TypeScript **~5.8.3** |
+| Application bootstrap | Unchanged: **`platformBrowserDynamic` + `AppModule`** in `src/main.ts` |
+| `angular.json` | Same **`application`** builder shape as v18 (`browser`, `outputPath.base`, `polyfills`); no further builder-type migration required for this hop |
+
+## Commands executed
+
+```bash
+ng update @angular/core@19 @angular/cli@19 --allow-dirty --force
+```
+
+```bash
+ng update @angular-devkit/build-angular@19 --allow-dirty --force
+```
+
+Post-update:
+
+```bash
+npm install
+npm run build
+npm start
+```
+
+## Dependency and tooling changes (observed)
+
+- All `@angular/*` packages: **^18.2.14** → **^19.2.22**
+- `@angular/cli`: **~18.2.21** → **~19.2.25**
+- `@angular-devkit/build-angular`: **^18.2.21** → **^19.2.25**
+- `zone.js`: **~0.14.10** → **~0.15.1**
+- `typescript`: **~5.4.5** → **~5.8.3** (aligns with Angular 19’s supported TypeScript range per [version compatibility](https://angular.dev/reference/versions))
+
+## Configuration changes (observed)
+
+- **`tsconfig.json`**: **`esModuleInterop`: `true`** is present in the post–v19 tree (improves interop with CommonJS-style typings and matches common CLI defaults after updates).
+- **`angular.json`**: No structural change compared to the documented v18 **`application`** setup in this repository.
+
+## Issues encountered
+
+### Verbatim errors
+
+No `ng update` or compile error logs were archived for this hop in the repo. Paste failures here when you capture them.
+
+### Blocking issues in this repository
+
+**None.** **`npm run build`** completed successfully for the Angular 19 tree.
+
+### Common 18 → 19 issues (checklist for other codebases)
+
+| Symptom / area | Typical cause | Fix / mitigation |
+|---|---|---|
+| `zone.js` peer dependency warnings | Angular 19 expects a **0.15.x** line | Bump **`zone.js`** with `ng update` or match the peer range in `package.json`. |
+| TypeScript diagnostics / unsupported TS | TS outside Angular 19 supported range | Move to a supported **5.6+** line (this repo uses **~5.8.3**). |
+| Third-party Angular libraries | Peers lagging on v19 | Upgrade libraries before or with `ng update`; resolve peer conflicts explicitly. |
+| Optional: **signal inputs** / `input()` | New recommended APIs for components | Incremental adoption; existing `@Input()` decorators remain valid. |
+| Optional: **incremental hydration** / SSR | New v19 server/rendering features | Only applies if you use SSR/hydration; not required for this client-only NgModule app. |
+| `tsconfig` / module interop | Stricter or different default compiler options | If `ng update` adds **`esModuleInterop`**, keep it unless you have a reason to revert and adjust imports instead. |
+
+## Build status
+
+| Check | Result |
+|---|---|
+| `npm run build` (production, Angular 19 tree) | **PASS** (verified during migration-report update) |
+| `ng serve` | Verify locally after upgrade |
 
 ---
 
@@ -298,6 +364,9 @@ No `ng update` or compile error logs were archived for this hop in the repo. Pas
 | `angular.json` (`serve` / `extract-i18n`) | Deprecated **`browserTarget`** property name | Rename to **`buildTarget`** (often applied by `ng update`) |
 | `@angular-devkit/build-angular` | Mismatch after Angular **18** CLI bump | Keep CLI and **`build-angular`** on the same **18.x** line |
 | `angular.json` (build) | Legacy **`browser`** builder vs **`application`** | For v18, migrate to **`application`** (see 17→18 section): `browser` entry, `outputPath.base`, updated `development` options |
+| `zone.js` | Peer skew with Angular **19** | Bump to **~0.15.x** with the framework update |
+| `typescript` | Below Angular **19** supported range | Move to supported **5.6+** (e.g. **~5.8.3** in this project) |
+| `@angular-devkit/build-angular` | Mismatch after Angular **19** CLI bump | Keep CLI and **`build-angular`** on the same **19.x** line |
 
 ---
 

@@ -7,9 +7,10 @@ import { WrapperService } from '../wrapper.service';
 import { Contact } from '../contact';
 
 @Component({
-  selector: 'app-show',
-  templateUrl: './show.component.html',
-  styleUrls: ['./show.component.css']
+    selector: 'app-show',
+    templateUrl: './show.component.html',
+    styleUrls: ['./show.component.css'],
+    standalone: false
 })
 export class ShowComponent implements OnInit, OnDestroy {
   private readonly destroy$ = new Subject<void>();
