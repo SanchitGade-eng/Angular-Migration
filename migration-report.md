@@ -116,7 +116,77 @@ Earlier draft sections listed generic “Issue 1 / Issue 2” blocks with `[past
 
 # Angular 16 → 17 Migration
 
-(same structure)
+## Evidence and scope
+
+| Item | Value |
+|---|---|
+| Prior state (after 15→16 work) | Angular **16.2.12**, `@angular-devkit/build-angular` / CLI **16.2.16**, `zone.js` **~0.13.3**, TypeScript **~4.9.4** |
+| Current app (`angular-contact-list`) | Angular **17.3.12**, `@angular-devkit/build-angular` **^17.3.17**, CLI **~17.3.17**, `zone.js` **~0.14.10**, TypeScript **~5.4.5** |
+| Application bootstrap | Still **`platformBrowserDynamic` + `AppModule`** (NgModule); no mandatory standalone migration for this hop |
+| Build pipeline | Still **`@angular-devkit/build-angular:browser`** (not switched to the new **`application`** builder) |
+
+## Commands executed
+
+Align framework and CLI (typical pattern):
+
+```bash
+ng update @angular/core@17 @angular/cli@17 --allow-dirty --force
+```
+
+Align the webpack-based builder with the CLI major:
+
+```bash
+ng update @angular-devkit/build-angular@17 --allow-dirty --force
+```
+
+Post-update:
+
+```bash
+npm install
+npm run build
+npm start
+```
+
+## Dependency and tooling changes (observed)
+
+- All `@angular/*` packages: **^16.2.12** → **^17.3.12**
+- `@angular/cli`: **~16.2.16** → **~17.3.17**
+- `@angular-devkit/build-angular`: **^16.2.16** → **^17.3.17**
+- `zone.js`: **~0.13.3** → **~0.14.10**
+- `typescript`: **~4.9.4** → **~5.4.5** (Angular 17 expects a supported **5.x** line; this project landed on **5.4.5**)
+
+## Configuration changes (observed)
+
+In `angular.json`, **`browserTarget` was renamed to `buildTarget`** for `serve` and `extract-i18n` (Angular 17 naming). Example: `serve` configurations now reference `contact:build:production` / `contact:build:development` via **`buildTarget`** instead of **`browserTarget`**.
+
+No change required in `src/main.ts` or `tsconfig.json` beyond what `ng update` / dependency resolution applied for this codebase.
+
+## Issues encountered
+
+### Verbatim errors
+
+No `ng update` or compile error logs were archived for this hop in the repo. If you hit failures in another environment, paste the full terminal output into this section.
+
+### Blocking issues in this repository
+
+**None.** After dependency and TypeScript alignment, **`npm run build` succeeded** for the Angular 17 tree.
+
+### Common 16 → 17 issues (checklist for other codebases)
+
+| Symptom / area | Typical cause | Fix / mitigation |
+|---|---|---|
+| TypeScript version errors | Angular 17 requires a supported **TypeScript 5.x** | Run `ng update` so the CLI adjusts `typescript`, or set a supported 5.x per [Angular version compatibility](https://angular.dev/reference/versions). |
+| `browserTarget` / schema validation | `angular.json` still uses deprecated option names | Let `ng update` migrate to **`buildTarget`** on `dev-server` and `extract-i18n`, or rename manually to match the v17 schema. |
+| Third-party library build errors | Peers not updated for Angular 17 | Upgrade libraries before or with `ng update`; avoid `--force` until peer ranges are understood. |
+| Optional: new **application** builder | Docs promote `@angular-devkit/build-angular:application` for new defaults | Migrating from **`browser`** to **`application`** is a separate step (SSR, budgets, prerender); this app stayed on **`browser`** and remains valid. |
+| Control flow / deferred views | New `@if` / `@for` / `@defer` are optional | No migration required unless you adopt new syntax; existing templates keep working. |
+
+## Build status
+
+| Check | Result |
+|---|---|
+| `npm run build` (production, Angular 17 tree) | **PASS** (verified 2026-05-13) |
+| `ng serve` | Verify locally after upgrade |
 
 ---
 
@@ -150,6 +220,9 @@ Earlier draft sections listed generic “Issue 1 / Issue 2” blocks with `[past
 |---|---|---|
 | `zone.js` | Version skew with Angular 16 | Bump to **~0.13.x** with `ng update` / `package.json` alignment |
 | `@angular-devkit/build-angular` | Mismatch with `@angular/cli` | Update both to the same major (16.x) in one migration step |
+| `typescript` | Angular 17 requires TS 5.x | Bump to a supported **5.x** (e.g. **~5.4.5** in this project) via `ng update` or manual alignment |
+| `zone.js` | Minor skew with Angular 17 | Align to **~0.14.x** with framework update |
+| `angular.json` (`serve` / `extract-i18n`) | Deprecated **`browserTarget`** property name | Rename to **`buildTarget`** (often applied by `ng update`) |
 
 ---
 
